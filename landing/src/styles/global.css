@@ -19,9 +19,8 @@
   --console-ink: #f3eee4;
   --console-muted: #9b958a;
 
-  --font-sans: "IBM Plex Sans", "Helvetica Neue", sans-serif;
-  --font-serif: "Instrument Serif", "Times New Roman", serif;
-  --font-mono: "IBM Plex Mono", ui-monospace, Menlo, monospace;
+  --font-sans: "Outfit", "Helvetica Neue", sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, Menlo, monospace;
 }
 
 *,
@@ -213,17 +212,11 @@ section[id],
 }
 
 .hero h1 {
-  font-family: var(--font-serif);
-  font-weight: 400;
-  font-size: clamp(2.8rem, 5.4vw, 4.5rem);
-  line-height: 0.92;
-  letter-spacing: -0.03em;
+  font-weight: 700;
+  font-size: clamp(2.6rem, 5vw, 4.1rem);
+  line-height: 0.98;
+  letter-spacing: -0.04em;
   margin: 14px 0 18px;
-}
-
-.hero h1 em {
-  font-style: italic;
-  color: var(--signal);
 }
 
 .hero-lead {
@@ -470,12 +463,12 @@ section[id],
   align-items: start;
 }
 
-.why h2 {
-  font-family: var(--font-serif);
-  font-weight: 400;
-  font-size: clamp(2.1rem, 4vw, 3.1rem);
-  line-height: 1;
-  letter-spacing: -0.03em;
+.why h2,
+.section h2 {
+  font-weight: 700;
+  font-size: clamp(1.9rem, 3.6vw, 2.7rem);
+  line-height: 1.08;
+  letter-spacing: -0.035em;
   margin: 10px 0 16px;
 }
 
@@ -507,15 +500,6 @@ section[id],
 
 .section {
   padding: 72px 0 24px;
-}
-
-.section h2 {
-  font-family: var(--font-serif);
-  font-weight: 400;
-  font-size: clamp(2.1rem, 4vw, 3.1rem);
-  line-height: 1;
-  letter-spacing: -0.03em;
-  margin: 10px 0 12px;
 }
 
 .section-sub {
@@ -665,7 +649,7 @@ section[id],
   }
 
   .hero h1 {
-    font-size: 2.7rem;
+    font-size: 2.4rem;
   }
 
   .metrics {

@@ -9,7 +9,7 @@ export function Hero() {
           <h1>
             Run a model
             <br />
-            <em>on this Mac.</em>
+            on this Mac.
           </h1>
           <p className="hero-lead">
             LocalInference loads Qwen3 onto Apple M-series chips and serves it at{" "}
