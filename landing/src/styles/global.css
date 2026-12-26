@@ -374,7 +374,7 @@ pre {
 }
 .term-line {
   white-space: pre-wrap;
-  word-break: break-all;
+  overflow-wrap: break-word;
 }
 .term-prompt { color: var(--violet); }
 .term-ok { color: var(--mint); }
@@ -941,6 +941,13 @@ input[type="range"] {
   grid-template-columns: 0.9fr 1.1fr;
   gap: 48px;
   align-items: center;
+}
+.hero-grid > *,
+.api-grid > *,
+.planner > *,
+.console-body > *,
+.flow-detail > * {
+  min-width: 0;
 }
 .checks {
   list-style: none;
