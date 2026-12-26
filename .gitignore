@@ -1,0 +1,28 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+
+# Virtual environments
+.venv/
+venv/
+env/
+
+# Testing & tooling
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Model caches / local artifacts
+*.bin
+*.safetensors
+.huggingface/
+
+# OS & editor files
+.DS_Store
+.vscode/
+.idea/
