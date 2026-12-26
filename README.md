@@ -16,12 +16,11 @@ local-inference/
 
 ```bash
 cd engine
-python3 -m venv .venv
-.venv/bin/pip install -r requirements.txt
-
-# Launch the inference daemon + thin telemetry dashboard at http://localhost:8000
-.venv/bin/uvicorn server:app --host 0.0.0.0 --port 8000
+./engine env   # creates .venv if missing and installs requirements.txt
+./engine run   # runs .venv/bin/uvicorn server:app --host 0.0.0.0 --port 8000
 ```
+
+*(Tip: add `export PATH="$PWD/engine:$PATH"` to run bare `engine env` and `engine run` from anywhere.)*
 
 Click **Deploy** in `http://localhost:8000` (loads `Qwen/Qwen3-0.6B` in native `bfloat16` + 1-token warmup), then run the OpenAI SDK streaming verification script:
 

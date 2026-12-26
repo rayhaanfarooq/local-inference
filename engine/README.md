@@ -35,6 +35,7 @@ OpenAI SDK / HTTP Clients / Dashboard
 
 | File | Responsibility |
 | --- | --- |
+| `engine` | Thin CLI wrapper (`./engine env`, `./engine run`, `./engine test`) |
 | `engine.py` | `InferenceEngine` interface, `PyTorchEngine` queue + `step()` loop, sampling, UTF-8 safe incremental detokenizer |
 | `server.py` | FastAPI daemon: lifecycle endpoints, `/metrics`, `/v1/chat/completions` (SSE + non-streaming), `/v1/models` |
 | `schemas.py` | Pydantic models for lifecycle control, telemetry snapshots, and OpenAI-compatible requests/chunks |
@@ -46,13 +47,14 @@ OpenAI SDK / HTTP Clients / Dashboard
 ## Quickstart
 
 ```bash
-# 1. Create virtual environment and install dependencies
-python3 -m venv .venv
-.venv/bin/pip install -r requirements.txt
+# 1. Create .venv (if missing) and install dependencies
+./engine env
 
-# 2. Start the inference daemon
-.venv/bin/uvicorn server:app --host 0.0.0.0 --port 8000
+# 2. Launch the inference daemon at http://localhost:8000
+./engine run
 ```
+
+*(Tip: add `engine/` to your `PATH` or symlink `engine/engine` into `~/.local/bin/engine` to run bare `engine env` and `engine run` from anywhere.)*
 
 Open `http://localhost:8000` in your browser and click **Deploy** (loads `Qwen/Qwen3-0.6B` in `bfloat16`, runs a 1-token warmup pass, and marks the engine `READY`).
 
@@ -92,7 +94,7 @@ for chunk in stream:
 ## Running Tests
 
 ```bash
-.venv/bin/pytest -v
+./engine test -v
 ```
 
 ## Roadmap
