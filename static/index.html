@@ -1,0 +1,717 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LocalInference — Engine Telemetry</title>
+  <style>
+    :root {
+      --bg: #0b0e14;
+      --surface: #121722;
+      --surface-alt: #161c2a;
+      --border: #222b3d;
+      --text: #e6edf7;
+      --muted: #8a96ad;
+      --accent: #38bdf8;
+      --green: #22c55e;
+      --amber: #f59e0b;
+      --red: #ef4444;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+      --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--sans);
+      line-height: 1.5;
+      padding: 24px;
+      max-width: 1120px;
+      margin: 0 auto;
+    }
+
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding-bottom: 18px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 20px;
+    }
+
+    .brand h1 {
+      font-size: 1.15rem;
+      font-weight: 650;
+      letter-spacing: -0.01em;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand .sub {
+      font-family: var(--mono);
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-top: 3px;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-family: var(--mono);
+      font-size: 0.74rem;
+      font-weight: 600;
+      padding: 3px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      text-transform: uppercase;
+    }
+
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--muted);
+    }
+
+    .state-READY .dot { background: var(--green); box-shadow: 0 0 8px var(--green); }
+    .state-READY { color: #86efac; border-color: rgba(34, 197, 94, 0.35); }
+
+    .state-LOADING .dot { background: var(--amber); animation: pulse 1s infinite; }
+    .state-LOADING { color: #fde68a; border-color: rgba(245, 158, 11, 0.35); }
+
+    .state-UNLOADED .dot { background: var(--muted); }
+    .state-UNLOADED { color: var(--muted); }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.25; }
+    }
+
+    .controls {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    input[type="text"] {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text);
+      font-family: var(--mono);
+      font-size: 0.82rem;
+      padding: 8px 11px;
+      border-radius: 6px;
+      outline: none;
+    }
+
+    input[type="text"]:focus { border-color: var(--accent); }
+    input[type="text"]:disabled { opacity: 0.55; cursor: not-allowed; }
+
+    button {
+      font-family: var(--sans);
+      font-size: 0.84rem;
+      font-weight: 600;
+      padding: 8px 16px;
+      border-radius: 6px;
+      border: 1px solid transparent;
+      cursor: pointer;
+      transition: background 0.15s ease, opacity 0.15s ease;
+    }
+
+    button:disabled { opacity: 0.5; cursor: not-allowed; }
+
+    .btn-deploy {
+      background: var(--accent);
+      color: #06131f;
+    }
+    .btn-deploy:hover:not(:disabled) { background: #7dd3fc; }
+
+    .btn-unload {
+      background: rgba(239, 68, 68, 0.14);
+      color: #fca5a5;
+      border-color: rgba(239, 68, 68, 0.4);
+    }
+    .btn-unload:hover:not(:disabled) { background: rgba(239, 68, 68, 0.24); }
+
+    .btn-secondary {
+      background: var(--surface-alt);
+      color: var(--text);
+      border-color: var(--border);
+    }
+    .btn-secondary:hover:not(:disabled) { border-color: var(--accent); }
+
+    .notice {
+      font-family: var(--mono);
+      font-size: 0.78rem;
+      padding: 8px 12px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--muted);
+      margin-bottom: 18px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+    .notice.error { border-color: rgba(239, 68, 68, 0.45); color: #fca5a5; }
+    .notice.ok { border-color: rgba(34, 197, 94, 0.35); color: #86efac; }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 14px;
+      margin-bottom: 16px;
+    }
+
+    @media (max-width: 860px) {
+      .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (max-width: 520px) {
+      .grid { grid-template-columns: 1fr; }
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 14px 16px;
+    }
+
+    .card-label {
+      font-size: 0.72rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+
+    .metric-primary {
+      font-family: var(--mono);
+      font-size: 1.55rem;
+      font-weight: 650;
+      color: var(--text);
+      letter-spacing: -0.02em;
+    }
+
+    .metric-unit {
+      font-size: 0.82rem;
+      font-weight: 500;
+      color: var(--muted);
+      margin-left: 4px;
+    }
+
+    .metric-sub {
+      font-family: var(--mono);
+      font-size: 0.74rem;
+      color: var(--muted);
+      margin-top: 6px;
+    }
+
+    .bar-track {
+      height: 6px;
+      background: #1d2433;
+      border-radius: 999px;
+      overflow: hidden;
+      margin-top: 8px;
+    }
+
+    .bar-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #38bdf8, #818cf8);
+      transition: width 0.25s ease;
+    }
+
+    .strip {
+      display: grid;
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+
+    @media (max-width: 860px) {
+      .strip { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    }
+
+    .mini {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 10px 12px;
+    }
+    .mini .k {
+      font-size: 0.68rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--muted);
+    }
+    .mini .v {
+      font-family: var(--mono);
+      font-size: 0.92rem;
+      font-weight: 600;
+      margin-top: 2px;
+    }
+
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 16px;
+      margin-bottom: 16px;
+    }
+
+    .panel-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+
+    .panel-head h2 {
+      font-size: 0.84rem;
+      font-weight: 650;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--muted);
+    }
+
+    .probe-row {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    .probe-row input[type="text"] {
+      flex: 1;
+    }
+
+    .output-box {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 12px;
+      font-family: var(--mono);
+      font-size: 0.82rem;
+      min-height: 76px;
+      max-height: 220px;
+      overflow-y: auto;
+      white-space: pre-wrap;
+      word-break: break-word;
+      color: #dbe7f6;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-family: var(--mono);
+      font-size: 0.76rem;
+    }
+
+    th, td {
+      text-align: left;
+      padding: 7px 8px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    th {
+      color: var(--muted);
+      font-weight: 600;
+      text-transform: uppercase;
+      font-size: 0.68rem;
+      letter-spacing: 0.04em;
+    }
+
+    tr:last-child td { border-bottom: none; }
+    .empty-row { color: var(--muted); text-align: center; padding: 14px; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <h1>
+        LocalInference
+        <span id="state-badge" class="badge state-UNLOADED">
+          <span class="dot"></span>
+          <span id="state-text">UNLOADED</span>
+        </span>
+      </h1>
+      <div id="device-meta" class="sub">Detecting hardware...</div>
+    </div>
+
+    <div class="controls">
+      <input id="model-input" type="text" value="Qwen/Qwen3-0.6B" size="22" aria-label="Model ID" />
+      <button id="toggle-btn" class="btn-deploy">Deploy</button>
+    </div>
+  </header>
+
+  <div id="notice" class="notice">
+    <span id="notice-text">Engine idle. Click Deploy to load Qwen/Qwen3-0.6B onto the accelerator.</span>
+    <span id="endpoint-hint">OpenAI base_url: http://localhost:8000/v1</span>
+  </div>
+
+  <section class="grid">
+    <div class="card">
+      <div class="card-label">Live VRAM</div>
+      <div class="metric-primary">
+        <span id="vram-alloc">0.0</span><span class="metric-unit">MiB</span>
+      </div>
+      <div class="bar-track"><div id="vram-bar" class="bar-fill"></div></div>
+      <div id="vram-sub" class="metric-sub">res: 0.0 MiB · peak: 0.0 MiB</div>
+    </div>
+
+    <div class="card">
+      <div class="card-label">TTFT (First Token)</div>
+      <div class="metric-primary">
+        <span id="ttft-last">—</span><span class="metric-unit">ms</span>
+      </div>
+      <div id="ttft-sub" class="metric-sub">avg: — · p50: — · p95: —</div>
+    </div>
+
+    <div class="card">
+      <div class="card-label">TPOT (Per Token)</div>
+      <div class="metric-primary">
+        <span id="tpot-last">—</span><span class="metric-unit">ms/tok</span>
+      </div>
+      <div id="tpot-sub" class="metric-sub">avg: — · p50: — · p95: —</div>
+    </div>
+
+    <div class="card">
+      <div class="card-label">Decode Throughput</div>
+      <div class="metric-primary">
+        <span id="tps-last">—</span><span class="metric-unit">tok/s</span>
+      </div>
+      <div id="tps-sub" class="metric-sub">avg: — · peak: —</div>
+    </div>
+  </section>
+
+  <section class="strip">
+    <div class="mini"><div class="k">Queue Depth</div><div id="c-queue" class="v">0</div></div>
+    <div class="mini"><div class="k">Active</div><div id="c-active" class="v">0</div></div>
+    <div class="mini"><div class="k">Completed</div><div id="c-completed" class="v">0</div></div>
+    <div class="mini"><div class="k">Tokens Out</div><div id="c-tokens" class="v">0</div></div>
+    <div class="mini"><div class="k">Load Time</div><div id="c-load" class="v">—</div></div>
+    <div class="mini"><div class="k">Warmup</div><div id="c-warmup" class="v">—</div></div>
+  </section>
+
+  <section class="panel">
+    <div class="panel-head">
+      <h2>Streaming Probe (POST /v1/chat/completions)</h2>
+      <span id="probe-meta" class="sub" style="font-family: var(--mono); font-size: 0.74rem; color: var(--muted);">SSE · enable_thinking=False</span>
+    </div>
+    <div class="probe-row">
+      <input
+        id="probe-prompt"
+        type="text"
+        value="Explain KV caching in transformer inference in 3 concise bullet points."
+        aria-label="Prompt"
+      />
+      <button id="probe-btn" class="btn-secondary" disabled>Stream</button>
+      <button id="abort-btn" class="btn-unload" style="display: none;">Abort</button>
+    </div>
+    <div id="probe-output" class="output-box">Deploy the model to run a live streaming check.</div>
+  </section>
+
+  <section class="panel">
+    <div class="panel-head">
+      <h2>Recent Requests</h2>
+      <span style="font-family: var(--mono); font-size: 0.74rem; color: var(--muted);">GET /metrics (1s poll)</span>
+    </div>
+    <table>
+      <thead>
+        <tr>
+          <th>Request ID</th>
+          <th>Prompt / Out</th>
+          <th>TTFT (ms)</th>
+          <th>TPOT (ms)</th>
+          <th>Throughput</th>
+          <th>Finish</th>
+        </tr>
+      </thead>
+      <tbody id="recent-body">
+        <tr><td colspan="6" class="empty-row">No completed requests yet.</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <script>
+    const els = {
+      stateBadge: document.getElementById("state-badge"),
+      stateText: document.getElementById("state-text"),
+      deviceMeta: document.getElementById("device-meta"),
+      modelInput: document.getElementById("model-input"),
+      toggleBtn: document.getElementById("toggle-btn"),
+      notice: document.getElementById("notice"),
+      noticeText: document.getElementById("notice-text"),
+      vramAlloc: document.getElementById("vram-alloc"),
+      vramBar: document.getElementById("vram-bar"),
+      vramSub: document.getElementById("vram-sub"),
+      ttftLast: document.getElementById("ttft-last"),
+      ttftSub: document.getElementById("ttft-sub"),
+      tpotLast: document.getElementById("tpot-last"),
+      tpotSub: document.getElementById("tpot-sub"),
+      tpsLast: document.getElementById("tps-last"),
+      tpsSub: document.getElementById("tps-sub"),
+      cQueue: document.getElementById("c-queue"),
+      cActive: document.getElementById("c-active"),
+      cCompleted: document.getElementById("c-completed"),
+      cTokens: document.getElementById("c-tokens"),
+      cLoad: document.getElementById("c-load"),
+      cWarmup: document.getElementById("c-warmup"),
+      probePrompt: document.getElementById("probe-prompt"),
+      probeBtn: document.getElementById("probe-btn"),
+      abortBtn: document.getElementById("abort-btn"),
+      probeOutput: document.getElementById("probe-output"),
+      probeMeta: document.getElementById("probe-meta"),
+      recentBody: document.getElementById("recent-body"),
+    };
+
+    let currentState = "UNLOADED";
+    let lifecycleBusy = false;
+    let activeAbortController = null;
+
+    function fmt(val, digits = 1) {
+      return val === null || val === undefined ? "—" : Number(val).toFixed(digits);
+    }
+
+    function setNotice(text, kind = "") {
+      els.noticeText.textContent = text;
+      els.notice.className = kind ? `notice ${kind}` : "notice";
+    }
+
+    function renderStatus(status) {
+      currentState = status.state;
+      els.stateText.textContent = status.state;
+      els.stateBadge.className = `badge state-${status.state}`;
+
+      const dev = status.device;
+      const totalStr = dev.total_memory_mb ? ` · ${(dev.total_memory_mb / 1024).toFixed(1)} GiB` : "";
+      const modelStr = status.model_id ? ` · model: ${status.model_id}` : "";
+      els.deviceMeta.textContent = `${dev.device_name} [${dev.device_type} / ${dev.dtype}]${totalStr}${modelStr}`;
+
+      if (status.model_id) {
+        els.modelInput.value = status.model_id;
+      }
+      els.modelInput.disabled = status.state !== "UNLOADED" || lifecycleBusy;
+
+      els.cLoad.textContent = status.load_time_ms !== null ? `${fmt(status.load_time_ms, 0)} ms` : "—";
+      els.cWarmup.textContent = status.warmup_time_ms !== null ? `${fmt(status.warmup_time_ms, 1)} ms` : "—";
+
+      if (status.state === "READY") {
+        els.toggleBtn.textContent = "Unload";
+        els.toggleBtn.className = "btn-unload";
+        els.toggleBtn.disabled = lifecycleBusy;
+        els.probeBtn.disabled = activeAbortController !== null;
+      } else if (status.state === "LOADING") {
+        els.toggleBtn.textContent = "Loading...";
+        els.toggleBtn.className = "btn-secondary";
+        els.toggleBtn.disabled = true;
+        els.probeBtn.disabled = true;
+      } else {
+        els.toggleBtn.textContent = "Deploy";
+        els.toggleBtn.className = "btn-deploy";
+        els.toggleBtn.disabled = lifecycleBusy;
+        els.probeBtn.disabled = true;
+      }
+    }
+
+    function renderMetrics(m) {
+      const vram = m.vram;
+      els.vramAlloc.textContent = fmt(vram.allocated_mb, 1);
+      const pct = vram.utilization_pct !== null && vram.utilization_pct !== undefined
+        ? Math.min(100, Math.max(0, vram.utilization_pct))
+        : 0;
+      els.vramBar.style.width = `${pct}%`;
+      const totalText = vram.total_mb ? ` / ${fmt(vram.total_mb, 0)} MiB` : "";
+      els.vramSub.textContent = `res: ${fmt(vram.reserved_mb, 1)} MiB · peak: ${fmt(vram.peak_allocated_mb, 1)} MiB${totalText}`;
+
+      els.ttftLast.textContent = fmt(m.ttft_ms.last_ms, 1);
+      els.ttftSub.textContent = `avg: ${fmt(m.ttft_ms.avg_ms, 1)} · p50: ${fmt(m.ttft_ms.p50_ms, 1)} · p95: ${fmt(m.ttft_ms.p95_ms, 1)}`;
+
+      els.tpotLast.textContent = fmt(m.tpot_ms.last_ms, 2);
+      els.tpotSub.textContent = `avg: ${fmt(m.tpot_ms.avg_ms, 2)} · p50: ${fmt(m.tpot_ms.p50_ms, 2)} · p95: ${fmt(m.tpot_ms.p95_ms, 2)}`;
+
+      els.tpsLast.textContent = fmt(m.throughput.last_tokens_per_sec, 1);
+      els.tpsSub.textContent = `avg: ${fmt(m.throughput.avg_tokens_per_sec, 1)} · peak: ${fmt(m.throughput.peak_tokens_per_sec, 1)}`;
+
+      els.cQueue.textContent = m.requests.queue_depth;
+      els.cActive.textContent = m.requests.active_requests;
+      els.cCompleted.textContent = m.requests.completed_requests;
+      els.cTokens.textContent = m.requests.total_generated_tokens;
+
+      if (!m.recent_requests.length) {
+        els.recentBody.innerHTML = '<tr><td colspan="6" class="empty-row">No completed requests yet.</td></tr>';
+      } else {
+        els.recentBody.innerHTML = m.recent_requests.slice(0, 10).map((r) => `
+          <tr>
+            <td>${r.request_id.slice(0, 18)}</td>
+            <td>${r.prompt_tokens} / ${r.completion_tokens}</td>
+            <td>${fmt(r.ttft_ms, 1)}</td>
+            <td>${fmt(r.tpot_ms, 2)}</td>
+            <td>${fmt(r.tokens_per_sec, 1)} tok/s</td>
+            <td>${r.finish_reason}</td>
+          </tr>
+        `).join("");
+      }
+    }
+
+    async function poll() {
+      try {
+        const [statusRes, metricsRes] = await Promise.all([
+          fetch("/status"),
+          fetch("/metrics"),
+        ]);
+        if (statusRes.ok) renderStatus(await statusRes.json());
+        if (metricsRes.ok) renderMetrics(await metricsRes.json());
+      } catch (err) {
+        setNotice(`Daemon unreachable: ${err.message}`, "error");
+      }
+    }
+
+    els.toggleBtn.addEventListener("click", async () => {
+      if (lifecycleBusy) return;
+      lifecycleBusy = true;
+
+      if (currentState === "UNLOADED") {
+        const modelId = els.modelInput.value.trim() || "Qwen/Qwen3-0.6B";
+        els.toggleBtn.textContent = "Loading...";
+        els.toggleBtn.disabled = true;
+        setNotice(`Deploying ${modelId} (loading weights + 1-token warmup)...`);
+        try {
+          const res = await fetch("/deploy", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ model_id: modelId }),
+          });
+          const data = await res.json();
+          if (!res.ok) {
+            setNotice(data.error?.message || "Deploy failed.", "error");
+          } else {
+            setNotice(
+              `${data.message} (load ${fmt(data.load_time_ms, 0)} ms, warmup ${fmt(data.warmup_time_ms, 1)} ms)`,
+              "ok"
+            );
+            els.probeOutput.textContent = "Model READY. Click Stream to send a request.";
+          }
+        } catch (err) {
+          setNotice(`Deploy request failed: ${err.message}`, "error");
+        } finally {
+          lifecycleBusy = false;
+          await poll();
+        }
+      } else if (currentState === "READY") {
+        if (activeAbortController) activeAbortController.abort();
+        els.toggleBtn.textContent = "Unloading...";
+        els.toggleBtn.disabled = true;
+        setNotice("Unloading model and clearing accelerator memory...");
+        try {
+          const res = await fetch("/unload", { method: "POST" });
+          const data = await res.json();
+          setNotice(data.message || "Model unloaded.", "ok");
+        } catch (err) {
+          setNotice(`Unload request failed: ${err.message}`, "error");
+        } finally {
+          lifecycleBusy = false;
+          await poll();
+        }
+      }
+    });
+
+    els.probeBtn.addEventListener("click", async () => {
+      const prompt = els.probePrompt.value.trim();
+      if (!prompt || currentState !== "READY") return;
+
+      activeAbortController = new AbortController();
+      els.probeBtn.disabled = true;
+      els.abortBtn.style.display = "inline-block";
+      els.probeOutput.textContent = "";
+      els.probeMeta.textContent = "Streaming...";
+
+      const startedAt = performance.now();
+      let firstTokenMs = null;
+
+      try {
+        const res = await fetch("/v1/chat/completions", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          signal: activeAbortController.signal,
+          body: JSON.stringify({
+            model: els.modelInput.value.trim() || "Qwen/Qwen3-0.6B",
+            messages: [{ role: "user", content: prompt }],
+            stream: true,
+            max_tokens: 256,
+            temperature: 0.7,
+          }),
+        });
+
+        if (!res.ok) {
+          const err = await res.json();
+          els.probeOutput.textContent = `Error ${res.status}: ${err.error?.message || res.statusText}`;
+          return;
+        }
+
+        const reader = res.body.getReader();
+        const decoder = new TextDecoder();
+        let buffer = "";
+
+        while (true) {
+          const { done, value } = await reader.read();
+          if (done) break;
+          buffer += decoder.decode(value, { stream: true });
+          const lines = buffer.split("\n");
+          buffer = lines.pop() || "";
+
+          for (const line of lines) {
+            const trimmed = line.trim();
+            if (!trimmed.startsWith("data:")) continue;
+            const payload = trimmed.slice(5).trim();
+            if (payload === "[DONE]") break;
+
+            const chunk = JSON.parse(payload);
+            const content = chunk.choices?.[0]?.delta?.content;
+            if (content) {
+              if (firstTokenMs === null) {
+                firstTokenMs = performance.now() - startedAt;
+              }
+              els.probeOutput.textContent += content;
+              els.probeOutput.scrollTop = els.probeOutput.scrollHeight;
+            }
+          }
+        }
+
+        const totalMs = performance.now() - startedAt;
+        els.probeMeta.textContent = firstTokenMs !== null
+          ? `Client TTFT ${firstTokenMs.toFixed(0)} ms · Total ${totalMs.toFixed(0)} ms`
+          : `Completed in ${totalMs.toFixed(0)} ms`;
+      } catch (err) {
+        if (err.name === "AbortError") {
+          els.probeMeta.textContent = "Stream aborted by client";
+        } else {
+          els.probeOutput.textContent = `Stream error: ${err.message}`;
+        }
+      } finally {
+        activeAbortController = null;
+        els.abortBtn.style.display = "none";
+        els.probeBtn.disabled = currentState !== "READY";
+        await poll();
+      }
+    });
+
+    els.abortBtn.addEventListener("click", () => {
+      if (activeAbortController) activeAbortController.abort();
+    });
+
+    poll();
+    setInterval(poll, 1000);
+  </script>
+</body>
+</html>
