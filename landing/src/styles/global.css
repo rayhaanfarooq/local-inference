@@ -1074,10 +1074,10 @@ input[type="range"] {
   display: none;
 }
 @keyframes travel {
-  0% { transform: translateX(0); opacity: 0; }
-  10% { opacity: 1; }
-  90% { opacity: 1; }
-  100% { transform: translateX(var(--travel, 120px)); opacity: 0; }
+  0% { left: calc(50% + 34px); opacity: 0; }
+  12% { opacity: 1; }
+  88% { opacity: 1; }
+  100% { left: calc(150% - 44px); opacity: 0; }
 }
 .flow-btn {
   width: 60px;
