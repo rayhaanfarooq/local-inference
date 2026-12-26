@@ -21,7 +21,6 @@ import asyncio
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass, field
 import gc
-import inspect
 import logging
 import platform
 import time
@@ -29,6 +28,7 @@ from typing import Any, AsyncIterator, Callable, Optional
 import uuid
 
 import torch
+import transformers
 from transformers import AutoModelForCausalLM, AutoTokenizer
 
 from metrics import MetricsCollector, RequestTimer
@@ -432,9 +432,9 @@ def _default_model_loader(
     """Load tokenizer and AutoModelForCausalLM in native precision onto target device."""
     tokenizer = AutoTokenizer.from_pretrained(model_id)
 
-    # Support transformers >= 4.56 (`dtype=`) as well as 4.51-4.55 (`torch_dtype=`).
-    from_pretrained_params = inspect.signature(AutoModelForCausalLM.from_pretrained).parameters
-    dtype_kwarg = "dtype" if "dtype" in from_pretrained_params else "torch_dtype"
+    # transformers >= 4.56 / 5.x prefers `dtype=`; earlier 4.51+ versions use `torch_dtype=`.
+    version_parts = tuple(int(p) for p in transformers.__version__.split(".")[:2])
+    dtype_kwarg = "dtype" if version_parts >= (4, 56) else "torch_dtype"
     model = AutoModelForCausalLM.from_pretrained(
         model_id,
         **{dtype_kwarg: dtype},
