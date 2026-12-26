@@ -1,6 +1,6 @@
 import { Nav } from "./components/Nav";
 import { Hero } from "./components/Hero";
-import { Stats, WhyLocal } from "./components/WhyLocal";
+import { HowItStarts, Stats, WhyLocal } from "./components/WhyLocal";
 import { EngineConsole } from "./components/EngineConsole";
 import { VramPlanner } from "./components/VramPlanner";
 import { ApiSection } from "./components/ApiSection";
@@ -13,6 +13,7 @@ export default function App() {
       <Nav />
       <main>
         <Hero />
+        <HowItStarts />
         <Stats />
         <WhyLocal />
         <EngineConsole />

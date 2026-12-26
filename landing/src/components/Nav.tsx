@@ -2,8 +2,18 @@ import { useEffect, useState } from "react";
 import { GitHub, Logo } from "./Icons";
 import { REPO_URL } from "../data/links";
 
+const LINKS = [
+  ["#why", "Why local"],
+  ["#demo", "Live demo"],
+  ["#planner", "Memory"],
+  ["#api", "API"],
+  ["#architecture", "How it works"],
+  ["#roadmap", "Roadmap"],
+] as const;
+
 export function Nav() {
   const [scrolled, setScrolled] = useState(false);
+  const [open, setOpen] = useState(false);
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 8);
@@ -21,12 +31,11 @@ export function Nav() {
         </a>
 
         <nav className="nav-links" aria-label="Primary">
-          <a href="#why">Why local</a>
-          <a href="#demo">Live demo</a>
-          <a href="#planner">VRAM planner</a>
-          <a href="#api">API</a>
-          <a href="#architecture">Architecture</a>
-          <a href="#roadmap">Roadmap</a>
+          {LINKS.map(([href, label]) => (
+            <a key={href} href={href}>
+              {label}
+            </a>
+          ))}
         </nav>
 
         <div className="nav-actions">
@@ -34,8 +43,22 @@ export function Nav() {
             <GitHub className="gh-icon" />
             Star on GitHub
           </a>
+          <button className="nav-toggle" aria-expanded={open} aria-controls="mobile-nav" onClick={() => setOpen((v) => !v)}>
+            {open ? "Close" : "Menu"}
+          </button>
         </div>
       </div>
+
+      <nav id="mobile-nav" className={`nav-drawer ${open ? "open" : ""}`} aria-label="Mobile">
+        {LINKS.map(([href, label]) => (
+          <a key={href} href={href} onClick={() => setOpen(false)}>
+            {label}
+          </a>
+        ))}
+        <a href={REPO_URL} target="_blank" rel="noopener noreferrer" onClick={() => setOpen(false)}>
+          Star on GitHub
+        </a>
+      </nav>
     </header>
   );
 }

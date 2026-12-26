@@ -26,8 +26,9 @@ export interface ConsoleState {
   totalTokens: number;
 }
 
-const SIM_DEVICE = "Auto-detect: CUDA → MPS → CPU · bfloat16";
+const SIM_DEVICE = "Apple M-series · MPS · bfloat16";
 const WEIGHTS_MIB = 1184.4;
+const SIM_MEMORY_MIB = 10923;
 
 const INITIAL: ConsoleState = {
   mode: "sim",
@@ -36,14 +37,14 @@ const INITIAL: ConsoleState = {
   rendered: "",
   sseFrames: [],
   banner: {
-    text: "The engine is unloaded and isn't holding any VRAM. Hit Deploy to load Qwen/Qwen3-0.6B.",
+    text: "The engine is unloaded and is not holding unified memory. Hit Deploy to load Qwen/Qwen3-0.6B on Apple M.",
     kind: "info",
   },
   activeStages: [],
   stepLabel: "idle",
   deviceLabel: SIM_DEVICE,
   timing: "load — · warmup —",
-  vram: { alloc: 0, reserved: 0, peak: 0, total: 8192 },
+  vram: { alloc: 0, reserved: 0, peak: 0, total: SIM_MEMORY_MIB },
   ttft: null,
   tpot: null,
   tps: null,
@@ -94,11 +95,11 @@ export function useEngineConsole() {
     for (const mb of [260, 610, 940, WEIGHTS_MIB]) {
       await sleep(180);
       if (id !== runId.current) return;
-      patch({ vram: { alloc: mb, reserved: mb + 64, peak: mb, total: 8192 } });
+      patch({ vram: { alloc: mb, reserved: mb + 64, peak: mb, total: SIM_MEMORY_MIB } });
     }
 
     patch({ activeStages: ["step", "gpu"], stepLabel: "1-token warmup…" });
-    banner("Running a 1-token warmup pass and sync_device() to initialise the GPU kernels…", "warn");
+    banner("Running a 1-token warmup pass and sync_device() so the Apple M kernels are ready…", "warn");
     await sleep(320);
     if (id !== runId.current) return;
 
@@ -114,7 +115,7 @@ export function useEngineConsole() {
   const simUnload = useCallback(async () => {
     const id = ++runId.current;
     patch({ streaming: false, activeStages: ["gpu"], stepLabel: "gc.collect() + empty_cache()" });
-    banner("POST /unload → dropping model and KV references, running GC and clearing the GPU cache…", "warn");
+    banner("POST /unload → dropping model and KV references, running GC and clearing the chip cache…", "warn");
     await sleep(260);
     if (id !== runId.current) return;
     patch({
@@ -124,9 +125,9 @@ export function useEngineConsole() {
       activeStages: [],
       stepLabel: "idle",
       timing: "load — · warmup —",
-      vram: { alloc: 0, reserved: 0, peak: 0, total: 8192 },
+      vram: { alloc: 0, reserved: 0, peak: 0, total: SIM_MEMORY_MIB },
     });
-    banner("Model unloaded and the GPU cache flushed. 0 MiB of VRAM is pinned.", "ok");
+    banner("Model unloaded and unified memory is free again. 0 MiB is pinned.", "ok");
   }, [banner, patch]);
 
   const simStream = useCallback(
@@ -197,7 +198,7 @@ export function useEngineConsole() {
           alloc: m.vram.allocated_mb ?? 0,
           reserved: m.vram.reserved_mb ?? 0,
           peak: m.vram.peak_allocated_mb ?? 0,
-          total: m.vram.total_mb ?? 8192,
+          total: m.vram.total_mb ?? SIM_MEMORY_MIB,
         },
         ttft: m.ttft_ms.last_ms,
         tpot: m.tpot_ms.last_ms,
@@ -217,7 +218,7 @@ export function useEngineConsole() {
     const { engine } = stateRef.current;
     if (engine === "UNLOADED") {
       patch({ engine: "LOADING", activeStages: ["gpu"] });
-      banner("POST localhost:8000/deploy → loading weights on your GPU…", "warn");
+      banner("POST localhost:8000/deploy → loading weights on your Apple M chip…", "warn");
       try {
         const res = await fetch(`${LOCAL_API}/deploy`, {
           method: "POST",

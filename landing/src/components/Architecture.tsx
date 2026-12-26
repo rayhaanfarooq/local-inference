@@ -9,6 +9,7 @@ interface Node {
   title: string;
   file: string;
   heading: string;
+  plain: string;
   body: string;
   points: string[];
   code: string;
@@ -20,9 +21,10 @@ const NODES: Node[] = [
     icon: Laptop,
     title: "Your project",
     file: "any OpenAI SDK",
-    heading: "Your code doesn't change",
-    body: "Any client that speaks the OpenAI protocol can call LocalInference. Point base_url at localhost and keep everything else.",
-    points: ["Python, Node, LangChain, Vercel AI SDK", "SSE streaming or plain JSON responses", "No API key is needed. Any string works."],
+    heading: "Your code stays the same",
+    plain: "This is the app, script, or notebook that wants an answer.",
+    body: "Any client that speaks the OpenAI protocol can call LocalInference. Point the base URL at localhost and keep everything else.",
+    points: ["Python, Node, LangChain, Vercel AI SDK", "Streaming or a single JSON reply", "No real API key is needed"],
     code: `client = OpenAI(base_url="http://localhost:8000/v1", api_key="local")
 stream = client.chat.completions.create(model="Qwen/Qwen3-0.6B", messages=msgs, stream=True)`,
   },
@@ -31,9 +33,10 @@ stream = client.chat.completions.create(model="Qwen/Qwen3-0.6B", messages=msgs, 
     icon: Globe,
     title: "HTTP layer",
     file: "engine/server.py",
-    heading: "A thin FastAPI boundary",
-    body: "Routes validate the request, hand it to the engine through a narrow interface and stream the results back as SSE. They never touch a tensor.",
-    points: ["create_app(engine) factory, so engines can be swapped", "OpenAI-shaped errors (409, 503)", "Stops generation when the client disconnects"],
+    heading: "A thin FastAPI door",
+    plain: "This is the front desk. It checks the request and streams words back.",
+    body: "Routes validate the request, hand it to the engine, and stream results as Server-Sent Events. They never touch a tensor.",
+    points: ["create_app(engine) so engines can be swapped", "OpenAI-shaped errors", "Stops generation if the client disconnects"],
     code: `stream = await active_engine.submit(
     messages=messages, sampling=sampling, request_id=request_id,
 )
@@ -44,8 +47,9 @@ return StreamingResponse(event_generator(), media_type="text/event-stream")`,
     icon: Layers,
     title: "Request queue",
     file: "asyncio.Queue",
-    heading: "Decoupled ingress",
-    body: "Requests go into an asyncio.Queue and come back as a GenerationStream. That keeps HTTP concurrency separate from GPU scheduling.",
+    heading: "A waiting line for requests",
+    plain: "The web server stays free while the chip works.",
+    body: "Requests go into an asyncio.Queue and come back as a GenerationStream. That keeps HTTP traffic separate from chip scheduling.",
     points: ["Bounded queue with backpressure", "Per-request cancel events", "Unload drains the queue with clean errors"],
     code: `self._metrics.record_submitted()
 await self._request_queue.put(request)
@@ -57,9 +61,10 @@ return GenerationStream(request)`,
     icon: Loop,
     title: "Engine loop",
     file: "PyTorchEngine.step()",
-    heading: "Explicit prefill and decode",
-    body: "There's no black-box model.generate(). Each step() either prefills a new request or decodes one token from the KV cache. That's the exact seam continuous batching will plug into.",
-    points: ["Pluggable InferenceEngine ABC", "UTF-8-safe incremental detokenizer", "Stop sequences, max_tokens and EOS handling"],
+    heading: "Read once, then write one word",
+    plain: "The first step reads the prompt. Every later step writes one new token.",
+    body: "There is no black-box model.generate(). Each step() either prefills a new request or decodes one token from the KV cache. That is the seam continuous batching will plug into.",
+    points: ["Pluggable InferenceEngine interface", "UTF-8-safe streaming text", "Stop sequences, max tokens, and end-of-text"],
     code: `async def step(self) -> int:
     if self._active is None:
         return await self._step_prefill()
@@ -68,11 +73,12 @@ return GenerationStream(request)`,
   {
     id: "gpu",
     icon: Chip,
-    title: "GPU worker",
-    file: "CUDA · MPS · CPU",
-    heading: "Thread-affine accelerator work",
-    body: "Loading, warmup, forward passes and teardown all run on one dedicated worker thread. That keeps the CUDA/MPS context stable, and teardown runs only after any in-flight kernels finish.",
-    points: ["Native bfloat16 with auto device detection", "Device-synced timers for accurate TTFT/TPOT", "gc + empty_cache() on unload"],
+    title: "Apple M worker",
+    file: "MPS · Apple Silicon",
+    heading: "One thread owns the chip",
+    plain: "Loading, generating, and unloading all happen on a single worker so the chip stays in a known state.",
+    body: "Forward passes and teardown run on one dedicated thread. That keeps the Apple MPS context stable, and memory is released only after in-flight work finishes. NVIDIA support will use the same worker shape later.",
+    points: ["Native bfloat16 on Apple M", "Chip-synced timers for TTFT and TPOT", "Memory is cleared on unload"],
     code: `with torch.inference_mode():
     outputs = self._model(input_ids=input_ids,
                           past_key_values=active.past_key_values, use_cache=True)
@@ -93,17 +99,17 @@ export function Architecture() {
             <span className="kicker">Under the hood</span>
             <h2 className="section-title">Built like a real inference server.</h2>
             <p className="section-sub">
-              Click any stage to see what it does and the code behind it. Each boundary is drawn where production
-              serving systems draw theirs, so later versions can replace a layer without touching the others.
+              Click a stage to see the plain version, the engineering version, and the code. Each boundary is drawn
+              where production serving systems draw theirs, so later versions can replace one layer without rewriting
+              the others.
             </p>
           </div>
         </Reveal>
 
         <Reveal delay={100}>
           <div className="flow" role="tablist" aria-label="Request path">
-            {NODES.map((n, i) => (
+            {NODES.map((n) => (
               <div key={n.id} className={`flow-node ${n.id === activeId ? "active" : ""}`}>
-                <span className="flow-dot" style={{ animationDelay: `${i * 0.45}s` }} />
                 <button
                   className="flow-btn"
                   role="tab"
@@ -123,6 +129,7 @@ export function Architecture() {
             <div className="flow-detail-copy">
               <span className="file">{active.file}</span>
               <h3>{active.heading}</h3>
+              <p className="plain-line">{active.plain}</p>
               <p>{active.body}</p>
               <ul>
                 {active.points.map((p) => (

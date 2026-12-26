@@ -31,14 +31,23 @@ export function ApiSection() {
           <span className="kicker">Drop-in compatible</span>
           <h2 className="section-title">Change one line. Keep the rest of your code.</h2>
           <p className="section-sub">
-            LocalInference speaks the OpenAI Chat Completions protocol, including SSE streaming,{" "}
-            <code>stream_options.include_usage</code>, stop sequences, nucleus sampling and <code>/v1/models</code>.
+            LocalInference speaks the OpenAI Chat Completions protocol. That includes streaming, usage counts, stop
+            sequences, nucleus sampling, and <code>/v1/models</code>.
           </p>
           <ul className="checks">
             {[
-              ["Works with the SDKs you already use", "Python and Node openai, LangChain and the Vercel AI SDK all work unchanged."],
-              ["Direct answers by default", "Qwen3's chat template runs with enable_thinking=False, so responses come back fast."],
-              ["Scriptable lifecycle", "Call /deploy and /unload from dev scripts, test fixtures or the built-in dashboard."],
+              [
+                "Works with the SDKs you already use",
+                "Python and Node openai, LangChain, and the Vercel AI SDK all work with a new base URL.",
+              ],
+              [
+                "Direct answers by default",
+                "Qwen3 runs with enable_thinking=False, so you get the reply without a long hidden reasoning pass.",
+              ],
+              [
+                "Scriptable load and unload",
+                "Call /deploy and /unload from a script, a test, or the built-in dashboard.",
+              ],
             ].map(([title, body]) => (
               <li key={title}>
                 <span className="check">
@@ -67,7 +76,7 @@ export function ApiSection() {
                 </button>
               ))}
               <button className="copy" onClick={copy}>
-                {copied ? "Copied ✓" : "Copy"}
+                {copied ? "Copied" : "Copy"}
               </button>
             </div>
             <pre className="code">

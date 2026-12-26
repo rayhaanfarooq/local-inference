@@ -9,9 +9,9 @@ export const SIM_RESPONSES: SimResponse[] = [
   {
     match: "kv cach",
     tokens: words(
-      "• It skips redundant work: the Key and Value tensors for earlier tokens stay in GPU memory (past_key_values) instead of being recomputed for the whole prefix at every step.\n" +
+      "• It skips redundant work: the Key and Value tensors for earlier tokens stay in unified memory (past_key_values) instead of being recomputed for the whole prefix at every step.\n" +
         "• Each step gets cheaper: a decode step only projects one new query, so attention reads the cached prefix in O(T) rather than redoing O(T²) work.\n" +
-        "• TPOT stays low: inside LocalInference's explicit Engine.step() loop, reusing the KV cache keeps per-token latency at a few milliseconds on consumer GPUs.",
+        "• TPOT stays low: inside LocalInference's explicit Engine.step() loop, reusing the KV cache keeps per-token latency at a few milliseconds on Apple M chips.",
     ),
   },
   {
@@ -32,8 +32,8 @@ export const SIM_RESPONSES: SimResponse[] = [
     tokens: words(
       "When POST /unload is called:\n" +
         "1. The engine stops admitting requests (state → UNLOADED). Any in-flight or queued SSE streams get a clean cancellation.\n" +
-        "2. Teardown is queued on the same single-thread GPU worker, so any forward pass that's already running finishes before the weights and KV tensors are deleted.\n" +
-        "3. gc.collect() and torch.cuda.empty_cache() (or torch.mps.empty_cache()) flush the allocator pools, and VRAM drops back to 0 MiB.",
+        "2. Teardown is queued on the same single-thread Apple M worker, so any forward pass that's already running finishes before the weights and KV tensors are deleted.\n" +
+        "3. gc.collect() and torch.mps.empty_cache() flush the allocator pools, and unified memory drops back to 0 MiB.",
     ),
   },
 ];
@@ -50,5 +50,5 @@ export function fallbackTokens(prompt: string): string[] {
 export const PRESETS = [
   { label: "Explain KV caching", prompt: "Explain why KV caching speeds up transformer decoding in 3 short bullets." },
   { label: "OpenAI SDK snippet", prompt: "Show a Python snippet pointing the OpenAI SDK at localhost:8000/v1." },
-  { label: "How /unload frees VRAM", prompt: "What happens inside LocalInference when POST /unload is called?" },
+  { label: "How /unload frees memory", prompt: "What happens inside LocalInference when POST /unload is called?" },
 ];

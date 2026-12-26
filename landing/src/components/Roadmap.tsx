@@ -6,27 +6,27 @@ const MILESTONES = [
   {
     v: "V1",
     status: "SHIPPED",
-    title: "Decoupled daemon & telemetry",
-    body: "asyncio.Queue plus an explicit step() loop, 1-click /deploy and /unload, an OpenAI SSE API and live TTFT/TPOT/VRAM metrics.",
+    title: "Daemon, API, and telemetry",
+    body: "A waiting queue, an explicit step loop, one-click load and unload, an OpenAI streaming API, and live first-word, next-word, speed, and memory metrics on Apple M.",
     shipped: true,
   },
   {
     v: "V2",
     status: "NEXT UP",
     title: "Continuous batching",
-    body: "Iteration-level scheduling that admits new prefills alongside active decodes, with KV slots managed by hand.",
+    body: "New prompts can start while other chats are still writing, with the short-term notes managed by hand.",
   },
   {
     v: "V3",
     status: "PLANNED",
-    title: "Paged KV cache",
-    body: "A block-table KV allocator that removes fragmentation, with tiered VRAM → host-RAM offloading when memory gets tight.",
+    title: "Paged memory for notes",
+    body: "A block table stores the KV cache in pieces, which cuts waste. Tight memory can spill notes from the chip pool to host RAM.",
   },
   {
     v: "V4",
     status: "RESEARCH",
-    title: "Speculative decoding",
-    body: "Qwen3-0.6B as an adaptive draft model, plus CUDA Graphs to remove Python dispatch overhead from decode.",
+    title: "Faster decoding",
+    body: "Qwen3-0.6B can draft tokens for a larger model, and compiled decode graphs can cut Python overhead on each step.",
   },
 ];
 
@@ -37,10 +37,10 @@ export function Roadmap() {
         <Reveal>
           <div className="section-head">
             <span className="kicker">Roadmap</span>
-            <h2 className="section-title">Where it's headed.</h2>
+            <h2 className="section-title">Where it is headed.</h2>
             <p className="section-sub">
-              V1's <code>InferenceEngine.step()</code> interface is the scheduling seam that every later milestone builds
-              on.
+              V1&apos;s step loop is the scheduling seam every later milestone builds on. Hardware support starts with
+              Apple M chips.
             </p>
           </div>
         </Reveal>
@@ -59,6 +59,13 @@ export function Roadmap() {
             </Reveal>
           ))}
         </div>
+
+        <Reveal>
+          <p className="hardware-note">
+            <strong>Hardware.</strong> Apple M-series is the current target. NVIDIA and other GPU support is rolling
+            out, and the same engine boundaries are meant to carry that work.
+          </p>
+        </Reveal>
       </div>
     </section>
   );
@@ -71,10 +78,10 @@ export function CallToAction() {
         <div className="cta">
           <div>
             <span className="cta-badge">Open source · MIT · Made by {AUTHOR_NAME}</span>
-            <h2>Your next project's LLM is already on your machine.</h2>
+            <h2>Your next project&apos;s model can live on your Mac.</h2>
             <p>
-              Clone the repo, start the daemon, click Deploy and point your OpenAI client at{" "}
-              <strong>localhost:8000/v1</strong>. Stars, issues and PRs are all welcome.
+              Clone the repo, start the daemon, click Deploy, and point your OpenAI client at{" "}
+              <strong>localhost:8000/v1</strong>. Stars, issues, and pull requests are welcome.
             </p>
           </div>
           <div className="cta-actions">

@@ -13,8 +13,12 @@ const base = {
 
 export const Logo = (p: IconProps) => (
   <svg viewBox="0 0 64 64" {...p}>
-    <rect width="64" height="64" rx="16" fill="#6D4AFF" />
-    <path d="M35 10 17 36h12l-3 18 19-27H33l2-17Z" fill="#fff" />
+    <rect width="64" height="64" rx="18" fill="#5b6cff" />
+    <circle cx="46" cy="18" r="8" fill="#ffd36a" />
+    <rect x="16" y="20" width="32" height="28" rx="8" fill="#fff" />
+    <rect x="22" y="26" width="20" height="16" rx="4" fill="#5b6cff" />
+    <rect x="12" y="30" width="4" height="8" rx="1.5" fill="#ff8a6a" />
+    <rect x="48" y="30" width="4" height="8" rx="1.5" fill="#ff8a6a" />
   </svg>
 );
 

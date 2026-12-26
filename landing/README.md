@@ -1,13 +1,13 @@
 # LocalInference — Landing Page
 
-Bright, interactive React + TypeScript + Vite showcase for **LocalInference**, an open-source local LLM inference engine built by **Rayhaan Farooq**.
+Readable React + TypeScript + Vite showcase for **LocalInference**, an open-source local LLM inference engine built by **Rayhaan Farooq**. The current hardware emphasis is Apple M-series chips. NVIDIA and other GPU support is rolling out.
 
 ## Interactive Features
 
-- **Illustrated Hero & Live Typed Shell:** Highlights free, easy-to-setup local LLMs for projects with 1-click deploy, zero API bills, and full local privacy.
-- **Interactive Engine Console (`Simulated` + `Live localhost:8000`):** Click **Deploy model**, watch `UNLOADED → LOADING (bfloat16 + 1-token warmup) → READY`, stream responses token-by-token (in Rendered or Raw OpenAI SSE view) while TTFT, TPOT, throughput, VRAM, and the 4-stage request path animate live — or switch to **Live** mode to control a running local daemon.
-- **Interactive GPU VRAM & KV-Cache Planner:** Real memory math using `Qwen/Qwen3-0.6B`'s attention geometry (`28 layers × 8 KV heads × 128 head_dim × 2 B = 112 KiB/token`) across consumer GPUs, context windows, and concurrent sequences.
-- **Drop-In OpenAI Code Tabs & Architecture Explorer:** Syntax-highlighted Python, TypeScript, cURL SSE, and Lifecycle REST snippets plus an interactive 5-node request-path inspector (`Client → FastAPI → asyncio.Queue → PyTorchEngine.step() → GPU Worker`).
+- **Illustrated Hero & Live Typed Shell:** Apple M unified memory, one-click deploy, zero API bills, and local privacy.
+- **Interactive Engine Console (`Simulated` + `Live localhost:8000`):** Click **Deploy model**, watch `UNLOADED → LOADING → READY`, stream responses token-by-token, and follow TTFT, TPOT, throughput, unified memory, and the 4-stage request path.
+- **Unified Memory Planner:** Real memory math using `Qwen/Qwen3-0.6B`'s attention geometry (`28 layers × 8 KV heads × 128 head_dim × 2 B = 112 KiB/token`) across Apple M unified-memory sizes, context windows, and concurrent sequences.
+- **Drop-In OpenAI Code Tabs & Architecture Explorer:** Syntax-highlighted Python, TypeScript, cURL SSE, and Lifecycle REST snippets plus an interactive 5-node request-path inspector.
 
 ## Development & Build
 

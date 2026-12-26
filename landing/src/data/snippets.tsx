@@ -43,10 +43,10 @@ curl -N http://localhost:8000/v1/chat/completions \\
   lifecycle: `# 1. Load Qwen3-0.6B in bfloat16 + 1-token warmup
 curl -X POST http://localhost:8000/deploy
 
-# 2. Live TTFT, TPOT, throughput and VRAM
+# 2. Live TTFT, TPOT, throughput and unified memory
 curl -s http://localhost:8000/metrics | jq '{ttft_ms, tpot_ms, vram}'
 
-# 3. Done for the day? Free the VRAM straight away
+# 3. Done for the day? Free the unified memory straight away
 curl -X POST http://localhost:8000/unload`,
 } as const;
 
