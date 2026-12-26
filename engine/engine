@@ -1,0 +1,52 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+# Resolve engine/ directory (follows symlinks if linked onto PATH)
+SOURCE="${BASH_SOURCE[0]}"
+while [ -L "$SOURCE" ]; do
+  DIR="$(cd -P "$(dirname "$SOURCE")" && pwd)"
+  SOURCE="$(readlink "$SOURCE")"
+  [[ "$SOURCE" != /* ]] && SOURCE="$DIR/$SOURCE"
+done
+ENGINE_DIR="$(cd -P "$(dirname "$SOURCE")" && pwd)"
+VENV_DIR="$ENGINE_DIR/.venv"
+
+cmd="${1:-help}"
+shift || true
+
+case "$cmd" in
+  env)
+    if [ ! -d "$VENV_DIR" ]; then
+      echo "Creating virtual environment at $VENV_DIR..."
+      python3 -m venv "$VENV_DIR"
+    fi
+    "$VENV_DIR/bin/pip" install -r "$ENGINE_DIR/requirements.txt" "$@"
+    ;;
+  run)
+    if [ ! -x "$VENV_DIR/bin/uvicorn" ]; then
+      echo "Error: virtualenv not ready at $VENV_DIR. Run '$(basename "$0") env' first." >&2
+      exit 1
+    fi
+    cd "$ENGINE_DIR"
+    exec "$VENV_DIR/bin/uvicorn" server:app --host 0.0.0.0 --port 8000 "$@"
+    ;;
+  test)
+    if [ ! -x "$VENV_DIR/bin/pytest" ]; then
+      echo "Error: virtualenv not ready at $VENV_DIR. Run '$(basename "$0") env' first." >&2
+      exit 1
+    fi
+    cd "$ENGINE_DIR"
+    exec "$VENV_DIR/bin/pytest" "$@"
+    ;;
+  *)
+    cat <<EOF
+Usage: $(basename "$0") <command> [args...]
+
+Commands:
+  env    Create .venv (if missing) and install requirements.txt
+  run    Launch uvicorn server:app --host 0.0.0.0 --port 8000
+  test   Run pytest suite
+EOF
+    [[ "$cmd" == "help" || "$cmd" == "-h" || "$cmd" == "--help" ]] && exit 0 || exit 1
+    ;;
+esac
