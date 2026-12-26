@@ -1,26 +1,32 @@
-# Python
+# Python (engine/)
 __pycache__/
 *.py[cod]
 *$py.class
 *.so
 .Python
-
-# Virtual environments
 .venv/
 venv/
 env/
-
-# Testing & tooling
 .pytest_cache/
 .mypy_cache/
 .ruff_cache/
 .coverage
 htmlcov/
 
-# Model caches / local artifacts
+# Model caches / local weights
 *.bin
 *.safetensors
 .huggingface/
+
+# Frontend (landing/)
+node_modules/
+.next/
+out/
+dist/
+build/
+.vercel/
+.env.local
+.env.*.local
 
 # OS & editor files
 .DS_Store
