@@ -1,0 +1,711 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LocalInference — Free Local LLMs for Your Projects with One-Click Deploy</title>
+  <meta
+    name="description"
+    content="Open-source local LLM inference engine by Rayhaan Farooq. Free, easy-to-setup local LLM models for your projects with one-click deploy, drop-in OpenAI SSE API, and live GPU telemetry."
+  />
+  <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <div class="bg-grid" aria-hidden="true"></div>
+  <div class="bg-glow bg-glow-cyan" aria-hidden="true"></div>
+  <div class="bg-glow bg-glow-emerald" aria-hidden="true"></div>
+
+  <!-- Top Navigation -->
+  <header class="site-header">
+    <div class="container nav-inner">
+      <a href="#" class="brand" aria-label="LocalInference Home">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 32 32" fill="none">
+            <rect x="1" y="1" width="30" height="30" rx="7" fill="#0D1424" stroke="#25324B" stroke-width="1.5" />
+            <path d="M10 9.5H16.5L13.2 16H19.5L11.8 24L13.8 17.5H8.8L10 9.5Z" fill="url(#navBolt)" />
+            <circle cx="23" cy="10" r="2.5" fill="#10B981" />
+            <defs>
+              <linearGradient id="navBolt" x1="8.8" y1="9.5" x2="19.5" y2="24" gradientUnits="userSpaceOnUse">
+                <stop stop-color="#38BDF8" />
+                <stop offset="1" stop-color="#34D399" />
+              </linearGradient>
+            </defs>
+          </svg>
+        </span>
+        <span class="brand-name">LocalInference</span>
+        <span class="brand-pill">OSS · V1</span>
+      </a>
+
+      <nav class="nav-links" aria-label="Primary">
+        <a href="#use-case">Why Local</a>
+        <a href="#interactive-demo">Live Console</a>
+        <a href="#drop-in-api">OpenAI API</a>
+        <a href="#architecture">Architecture</a>
+        <a href="#roadmap">Roadmap</a>
+      </nav>
+
+      <div class="nav-actions">
+        <a
+          href="https://github.com/rayhaanfarooq"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="author-chip"
+        >
+          Built by <strong>Rayhaan Farooq</strong>
+        </a>
+        <a
+          href="https://github.com/rayhaanfarooq/local-inference"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="btn btn-ghost btn-sm"
+        >
+          <svg class="icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path
+              fill-rule="evenodd"
+              clip-rule="evenodd"
+              d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0112 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0022 12.017C22 6.484 17.522 2 12 2z"
+            />
+          </svg>
+          GitHub
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- Hero Section -->
+    <section class="hero">
+      <div class="container hero-grid">
+        <div class="hero-copy">
+          <div class="eyebrow">
+            <span class="eyebrow-dot"></span>
+            <span>100% Open Source</span>
+            <span class="eyebrow-sep">·</span>
+            <span>Created by <a href="https://github.com/rayhaanfarooq" target="_blank" rel="noopener noreferrer">Rayhaan Farooq</a></span>
+          </div>
+
+          <h1 class="hero-title">
+            Free, easy-to-setup local LLMs for your projects — with
+            <span class="text-gradient">one-click deploy.</span>
+          </h1>
+
+          <p class="hero-lead">
+            Spin up a local OpenAI-compatible streaming API on your own GPU in seconds, with zero
+            per-token bills, zero API keys, and deterministic 1-click VRAM reclaim. Engineered from
+            scratch in PyTorch &amp; FastAPI with an explicit KV-cached <code>step()</code> loop and
+            day-1 hardware telemetry.
+          </p>
+
+          <div class="hero-ctas">
+            <a href="#interactive-demo" class="btn btn-primary">
+              <span class="btn-pulse"></span>
+              Try 1-Click Deploy Demo
+            </a>
+            <a
+              href="https://github.com/rayhaanfarooq/local-inference"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="btn btn-secondary"
+            >
+              Explore Open-Source Repo →
+            </a>
+          </div>
+
+          <div class="quick-cmd" role="region" aria-label="Quickstart command">
+            <div class="quick-cmd-bar">
+              <span class="quick-cmd-label">QUICKSTART · LOCALHOST:8000</span>
+              <button type="button" class="copy-btn" data-copy-target="hero-cmd-text">Copy</button>
+            </div>
+            <pre id="hero-cmd-text"><code>git clone https://github.com/rayhaanfarooq/local-inference.git
+cd local-inference/engine &amp;&amp; python3 -m venv .venv &amp;&amp; .venv/bin/pip install -r requirements.txt
+.venv/bin/uvicorn server:app --host 0.0.0.0 --port 8000</code></pre>
+          </div>
+        </div>
+
+        <!-- Hero Right: Compact Hardware & Spec Summary Card -->
+        <aside class="hero-spec-card" aria-label="Engine runtime specifications">
+          <div class="spec-header">
+            <div class="window-dots" aria-hidden="true">
+              <span></span><span></span><span></span>
+            </div>
+            <span class="spec-title">ENGINE_SPEC // V1_BASELINE</span>
+            <span class="spec-tag">MIT OSS</span>
+          </div>
+
+          <div class="spec-body">
+            <div class="spec-highlight">
+              <div class="spec-highlight-k">SOLVING THE LOCAL DEV BOTTLENECK</div>
+              <div class="spec-highlight-v">
+                Point any OpenAI SDK client at <code>http://localhost:8000/v1</code>. Click
+                <strong>Deploy</strong> when building; click <strong>Unload</strong> to free 100% of
+                VRAM immediately.
+              </div>
+            </div>
+
+            <dl class="spec-list">
+              <div class="spec-row">
+                <dt>Starter Model</dt>
+                <dd><code>Qwen/Qwen3-0.6B</code> · native <code>bfloat16</code></dd>
+              </div>
+              <div class="spec-row">
+                <dt>VRAM Footprint</dt>
+                <dd>~1.18 GiB allocated · 0 MiB when unloaded</dd>
+              </div>
+              <div class="spec-row">
+                <dt>Accelerators</dt>
+                <dd>NVIDIA CUDA · Apple Silicon MPS · CPU fallback</dd>
+              </div>
+              <div class="spec-row">
+                <dt>Execution Core</dt>
+                <dd><code>asyncio.Queue</code> → explicit <code>Engine.step()</code></dd>
+              </div>
+              <div class="spec-row">
+                <dt>API Contract</dt>
+                <dd><code>POST /v1/chat/completions</code> (SSE + JSON)</dd>
+              </div>
+              <div class="spec-row">
+                <dt>Live Telemetry</dt>
+                <dd>Device-synced TTFT · TPOT · tok/s · VRAM</dd>
+              </div>
+            </dl>
+
+            <div class="spec-stats">
+              <div class="stat-pill">
+                <span class="stat-num">$0</span>
+                <span class="stat-lbl">API Cost / Token</span>
+              </div>
+              <div class="stat-pill">
+                <span class="stat-num">1-Click</span>
+                <span class="stat-lbl">Deploy &amp; Unload</span>
+              </div>
+              <div class="stat-pill">
+                <span class="stat-num">100%</span>
+                <span class="stat-lbl">Local &amp; Private</span>
+              </div>
+            </div>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- Use Case / Problem Solved Section -->
+    <section id="use-case" class="section">
+      <div class="container">
+        <div class="section-head">
+          <span class="section-kicker">THE USE CASE</span>
+          <h2 class="section-title">
+            Built for builders who want local LLMs in their projects without friction.
+          </h2>
+          <p class="section-sub">
+            Testing an AI feature, running local agents, or prototyping a weekend project shouldn't
+            require metered cloud keys, heavyweight cluster runtimes, or background daemons that
+            permanently lock up your GPU memory.
+          </p>
+        </div>
+
+        <div class="pillar-grid">
+          <article class="pillar-card">
+            <div class="pillar-icon pillar-icon-emerald">01</div>
+            <h3>Free Local Models for Every Project</h3>
+            <p>
+              Develop, iterate, and run automated integration suites against a real autoregressive
+              transformer with zero token bills, zero rate limits, and zero external network calls.
+              Your prompts never leave your machine.
+            </p>
+            <div class="pillar-foot">Zero API keys · Offline-capable after first weight cache</div>
+          </article>
+
+          <article class="pillar-card">
+            <div class="pillar-icon pillar-icon-cyan">02</div>
+            <h3>True One-Click Deploy &amp; Instant VRAM Reclaim</h3>
+            <p>
+              Click <strong>Deploy</strong> to load <code>Qwen/Qwen3-0.6B</code> onto CUDA or MPS and
+              execute a 1-token kernel warmup pass. Done coding? Click <strong>Unload</strong> to
+              drop weights, run <code>gc.collect()</code>, and flush <code>empty_cache()</code> immediately.
+            </p>
+            <div class="pillar-foot"><code>POST /deploy</code> · <code>POST /unload</code> · <code>GET /status</code></div>
+          </article>
+
+          <article class="pillar-card">
+            <div class="pillar-icon pillar-icon-amber">03</div>
+            <h3>Systems-Grade Engine, Not a Thin Wrapper</h3>
+            <p>
+              Designed by Rayhaan Farooq as an open-source ML systems project: HTTP routes never
+              import PyTorch or call <code>model.generate()</code>. Requests stream through a
+              pluggable <code>InferenceEngine.step()</code> loop with accurate hardware telemetry.
+            </p>
+            <div class="pillar-foot">Built for V2 continuous batching &amp; V3 paged KV cache</div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- Interactive Engine Simulator & Live Localhost Console -->
+    <section id="interactive-demo" class="section section-alt">
+      <div class="container">
+        <div class="section-head section-head-split">
+          <div>
+            <span class="section-kicker">INTERACTIVE TELEMETRY &amp; PIPELINE CONSOLE</span>
+            <h2 class="section-title">Experience the 1-Click Lifecycle &amp; Step Loop</h2>
+            <p class="section-sub">
+              Click <strong>Deploy Model</strong> below to simulate weight loading, 1-token GPU
+              warmup, token-by-token SSE streaming, and instant VRAM teardown — or flip to
+              <strong>Live Localhost</strong> if you have the daemon running on port 8000.
+            </p>
+          </div>
+
+          <div class="mode-switch" role="group" aria-label="Console execution mode">
+            <button type="button" id="mode-sim-btn" class="mode-btn active">
+              Interactive Sim
+            </button>
+            <button type="button" id="mode-live-btn" class="mode-btn">
+              Live localhost:8000
+            </button>
+          </div>
+        </div>
+
+        <div class="console-shell">
+          <!-- Console Top Control Bar -->
+          <div class="console-topbar">
+            <div class="console-status-group">
+              <span id="sim-state-badge" class="state-pill state-unloaded">
+                <span class="state-dot"></span>
+                <span id="sim-state-text">UNLOADED</span>
+              </span>
+              <span id="sim-device-label" class="console-meta">
+                Apple MPS / CUDA Auto · bfloat16 · Qwen/Qwen3-0.6B
+              </span>
+            </div>
+
+            <div class="console-actions">
+              <span id="sim-timing-chip" class="timing-chip">load: — · warmup: —</span>
+              <button type="button" id="sim-deploy-btn" class="btn btn-deploy-action">
+                ⚡ 1-Click Deploy
+              </button>
+            </div>
+          </div>
+
+          <div id="sim-banner" class="console-banner">
+            Engine is UNLOADED (0.0 MiB VRAM pinned). Click “1-Click Deploy” to load Qwen/Qwen3-0.6B and run a 1-token warmup pass.
+          </div>
+
+          <!-- 4-Card Telemetry Strip -->
+          <div class="telemetry-grid">
+            <div class="tele-card">
+              <div class="tele-label">LIVE GPU VRAM</div>
+              <div class="tele-value">
+                <span id="sim-vram-val">0.0</span>
+                <span class="tele-unit">MiB</span>
+              </div>
+              <div class="tele-bar"><div id="sim-vram-fill" class="tele-bar-fill"></div></div>
+              <div id="sim-vram-sub" class="tele-sub">res: 0.0 MiB · peak: 0.0 MiB</div>
+            </div>
+
+            <div class="tele-card">
+              <div class="tele-label">TTFT (FIRST TOKEN)</div>
+              <div class="tele-value">
+                <span id="sim-ttft-val">—</span>
+                <span class="tele-unit">ms</span>
+              </div>
+              <div id="sim-ttft-sub" class="tele-sub">prefill + sync_device()</div>
+            </div>
+
+            <div class="tele-card">
+              <div class="tele-label">TPOT (PER OUTPUT TOK)</div>
+              <div class="tele-value">
+                <span id="sim-tpot-val">—</span>
+                <span class="tele-unit">ms/tok</span>
+              </div>
+              <div id="sim-tpot-sub" class="tele-sub">KV-cached decode step</div>
+            </div>
+
+            <div class="tele-card">
+              <div class="tele-label">DECODE THROUGHPUT</div>
+              <div class="tele-value">
+                <span id="sim-tps-val">—</span>
+                <span class="tele-unit">tok/s</span>
+              </div>
+              <div id="sim-tps-sub" class="tele-sub">completed: 0 · tokens: 0</div>
+            </div>
+          </div>
+
+          <!-- Two-Column Workspace: Streaming Playground + Live Pipeline Visualizer -->
+          <div class="console-workspace">
+            <!-- Left: Streaming Playground -->
+            <div class="stream-pane">
+              <div class="pane-header">
+                <span>POST /v1/chat/completions · SSE Stream</span>
+                <div class="view-toggle">
+                  <button type="button" id="view-text-btn" class="mini-tab active">Rendered</button>
+                  <button type="button" id="view-sse-btn" class="mini-tab">Raw SSE</button>
+                </div>
+              </div>
+
+              <div class="preset-row" aria-label="Sample prompts">
+                <button type="button" class="preset-chip active" data-prompt="Explain why KV caching accelerates transformer decoding in 3 concise bullets.">
+                  KV Cache Explained
+                </button>
+                <button type="button" class="preset-chip" data-prompt="Show a 6-line Python snippet pointing the OpenAI SDK at localhost:8000/v1.">
+                  OpenAI SDK Snippet
+                </button>
+                <button type="button" class="preset-chip" data-prompt="What happens inside LocalInference when POST /unload is called?">
+                  How /unload Frees VRAM
+                </button>
+              </div>
+
+              <div class="prompt-input-row">
+                <input
+                  id="sim-prompt-input"
+                  type="text"
+                  value="Explain why KV caching accelerates transformer decoding in 3 concise bullets."
+                  aria-label="Prompt to stream"
+                />
+                <button type="button" id="sim-stream-btn" class="btn btn-primary btn-sm" disabled>
+                  Stream
+                </button>
+              </div>
+
+              <div id="sim-output" class="stream-output">
+                <span class="placeholder-text">// Deploy the model above, then click Stream to watch token-by-token generation and live telemetry.</span>
+              </div>
+            </div>
+
+            <!-- Right: Animated Architecture Stage Trace -->
+            <div class="pipeline-pane">
+              <div class="pane-header">
+                <span>Execution Boundary Trace</span>
+                <span id="pipeline-step-counter" class="mono-muted">idle</span>
+              </div>
+
+              <ol class="stage-list">
+                <li id="stage-http" class="stage-item">
+                  <div class="stage-node">1</div>
+                  <div class="stage-body">
+                    <div class="stage-top">
+                      <strong>FastAPI HTTP / SSE Layer</strong>
+                      <code>engine/server.py</code>
+                    </div>
+                    <p>Validates OpenAI schema &amp; streams <code>chat.completion.chunk</code> frames. Zero PyTorch imports.</p>
+                  </div>
+                </li>
+
+                <li id="stage-queue" class="stage-item">
+                  <div class="stage-node">2</div>
+                  <div class="stage-body">
+                    <div class="stage-top">
+                      <strong>Async Request Ingress</strong>
+                      <code>asyncio.Queue</code>
+                    </div>
+                    <p>Buffers <code>EngineRequest</code> objects &amp; propagates instant cancellation on client disconnect.</p>
+                  </div>
+                </li>
+
+                <li id="stage-step" class="stage-item">
+                  <div class="stage-node">3</div>
+                  <div class="stage-body">
+                    <div class="stage-top">
+                      <strong>Explicit Prefill &amp; Decode Loop</strong>
+                      <code>PyTorchEngine.step()</code>
+                    </div>
+                    <p>Runs prompt prefill once, then 1-token autoregressive decode steps reusing <code>past_key_values</code>.</p>
+                  </div>
+                </li>
+
+                <li id="stage-gpu" class="stage-item">
+                  <div class="stage-node">4</div>
+                  <div class="stage-body">
+                    <div class="stage-top">
+                      <strong>Thread-Affine Accelerator Worker</strong>
+                      <code>CUDA · MPS · bfloat16</code>
+                    </div>
+                    <p>Dedicated 1-thread GPU executor preserves context affinity, syncs timers, and flushes cache on unload.</p>
+                  </div>
+                </li>
+              </ol>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Drop-in OpenAI API Integration Section -->
+    <section id="drop-in-api" class="section">
+      <div class="container api-grid">
+        <div class="api-copy">
+          <span class="section-kicker">DROP-IN COMPATIBILITY</span>
+          <h2 class="section-title">Change one URL. Use it in any project today.</h2>
+          <p class="section-sub">
+            LocalInference speaks the standard OpenAI Chat Completions wire protocol, including
+            Server-Sent Events (<code>stream: true</code>), <code>stream_options.include_usage</code>,
+            stop sequences, nucleus sampling, and <code>GET /v1/models</code>.
+          </p>
+
+          <ul class="check-list">
+            <li>
+              <span class="check-icon">✓</span>
+              <div>
+                <strong>Official OpenAI SDKs</strong> — Works out of the box with Python
+                <code>openai</code>, Node/TypeScript <code>openai</code>, LangChain, and Vercel AI SDK.
+              </div>
+            </li>
+            <li>
+              <span class="check-icon">✓</span>
+              <div>
+                <strong>Direct Outputs by Default</strong> — Configures Qwen3's chat template with
+                <code>enable_thinking=False</code> in V1 for crisp, low-latency project responses.
+              </div>
+            </li>
+            <li>
+              <span class="check-icon">✓</span>
+              <div>
+                <strong>Scriptable Lifecycle</strong> — Automate <code>POST /deploy</code> and
+                <code>POST /unload</code> from dev scripts, test fixtures, or the built-in web UI.
+              </div>
+            </li>
+          </ul>
+        </div>
+
+        <div class="code-card">
+          <div class="code-tabs" role="tablist" aria-label="Integration code examples">
+            <button type="button" class="code-tab active" data-tab="python" role="tab" aria-selected="true">
+              Python SDK
+            </button>
+            <button type="button" class="code-tab" data-tab="typescript" role="tab" aria-selected="false">
+              TypeScript
+            </button>
+            <button type="button" class="code-tab" data-tab="curl" role="tab" aria-selected="false">
+              cURL SSE
+            </button>
+            <button type="button" class="code-tab" data-tab="lifecycle" role="tab" aria-selected="false">
+              Lifecycle API
+            </button>
+            <button type="button" id="copy-code-tab-btn" class="copy-btn code-copy-btn">Copy</button>
+          </div>
+
+          <pre class="code-pane"><code id="code-tab-content"></code></pre>
+        </div>
+      </div>
+    </section>
+
+    <!-- Engineering Architecture Deep-Dive -->
+    <section id="architecture" class="section section-alt">
+      <div class="container">
+        <div class="section-head">
+          <span class="section-kicker">UNDER THE HOOD · ML SYSTEMS DESIGN</span>
+          <h2 class="section-title">Engineered with clean serving boundaries from day one.</h2>
+          <p class="section-sub">
+            Every module inside <code>engine/</code> is structured around real inference-serving
+            concerns: decoupled scheduling, thread-safe accelerator memory management, and
+            sub-millisecond latency accounting.
+          </p>
+        </div>
+
+        <div class="feature-grid">
+          <article class="feature-card">
+            <div class="feature-top">
+              <span class="file-badge">engine/engine.py</span>
+              <span class="feature-tag">Abstraction</span>
+            </div>
+            <h3>Pluggable <code>InferenceEngine</code> ABC</h3>
+            <p>
+              Strict contract between FastAPI handlers and model execution. Swap the V1 single-stream
+              loop for continuous batching or speculative decoding without touching a single HTTP route.
+            </p>
+          </article>
+
+          <article class="feature-card">
+            <div class="feature-top">
+              <span class="file-badge">engine/engine.py</span>
+              <span class="feature-tag">Execution</span>
+            </div>
+            <h3>Explicit Prefill &amp; KV-Cached Decode</h3>
+            <p>
+              No black-box <code>model.generate()</code>. Executes an explicit prompt prefill pass
+              followed by single-token decode steps with <code>past_key_values</code> inside
+              <code>torch.inference_mode()</code>.
+            </p>
+          </article>
+
+          <article class="feature-card">
+            <div class="feature-top">
+              <span class="file-badge">engine/metrics.py</span>
+              <span class="feature-tag">Observability</span>
+            </div>
+            <h3>Device-Synchronized Day-1 Telemetry</h3>
+            <p>
+              Calls <code>torch.cuda.synchronize()</code> / <code>torch.mps.synchronize()</code> before
+              timestamping tokens so TTFT, TPOT, p50/p95 latencies, and tok/s reflect true kernel
+              completion rather than async queue launch.
+            </p>
+          </article>
+
+          <article class="feature-card">
+            <div class="feature-top">
+              <span class="file-badge">engine/engine.py</span>
+              <span class="feature-tag">Memory</span>
+            </div>
+            <h3>FIFO GPU Worker &amp; Clean VRAM Teardown</h3>
+            <p>
+              All forward passes and unloads run on a single-thread executor, preserving CUDA/MPS
+              context affinity and guaranteeing in-flight kernels finish before weights and caches free.
+            </p>
+          </article>
+
+          <article class="feature-card">
+            <div class="feature-top">
+              <span class="file-badge">engine/engine.py</span>
+              <span class="feature-tag">Streaming</span>
+            </div>
+            <h3>UTF-8 Safe Incremental Detokenizer</h3>
+            <p>
+              Byte-level BPE models like Qwen3 can split multi-byte characters across token IDs.
+              <code>IncrementalDetokenizer</code> buffers incomplete UTF-8 runes and enforces lookback
+              stop-sequence truncation cleanly.
+            </p>
+          </article>
+
+          <article class="feature-card">
+            <div class="feature-top">
+              <span class="file-badge">engine/tests/</span>
+              <span class="feature-tag">Verification</span>
+            </div>
+            <h3>Deterministic Offline Test Suite</h3>
+            <p>
+              Injects a scripted causal LM stub to test state transitions, 1-token warmup,
+              <code>enable_thinking=False</code>, KV-cache reuse, mid-stream abort, and OpenAI SSE
+              framing in ~2 seconds.
+            </p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- Roadmap V1 -> V4 -->
+    <section id="roadmap" class="section">
+      <div class="container">
+        <div class="section-head">
+          <span class="section-kicker">SYSTEMS ROADMAP</span>
+          <h2 class="section-title">Designed to evolve from V1 baseline to high-throughput serving.</h2>
+          <p class="section-sub">
+            The decoupled <code>InferenceEngine.step()</code> interface in V1 establishes the exact
+            scheduling seam required for each upcoming systems milestone.
+          </p>
+        </div>
+
+        <div class="roadmap-grid">
+          <div class="roadmap-card roadmap-active">
+            <div class="roadmap-phase">
+              <span class="phase-badge phase-shipped">V1 · SHIPPED</span>
+              <span class="phase-code">PyTorchEngine</span>
+            </div>
+            <h3>Decoupled Daemon &amp; Day-1 Telemetry</h3>
+            <p>
+              <code>asyncio.Queue</code> + single-request prefill/decode <code>step()</code> loop,
+              1-click <code>/deploy</code> &amp; <code>/unload</code>, OpenAI SSE API, thin dashboard,
+              and live CUDA/MPS VRAM + TTFT/TPOT metrics.
+            </p>
+          </div>
+
+          <div class="roadmap-card">
+            <div class="roadmap-phase">
+              <span class="phase-badge">V2 · NEXT</span>
+              <span class="phase-code">BatchScheduler</span>
+            </div>
+            <h3>Continuous Batching &amp; Manual KV Cache</h3>
+            <p>
+              Iteration-level scheduling admitting new prefill requests alongside active decode
+              sequences in each <code>step()</code> with explicit per-slot KV tensor management.
+            </p>
+          </div>
+
+          <div class="roadmap-card">
+            <div class="roadmap-phase">
+              <span class="phase-badge">V3 · PLANNED</span>
+              <span class="phase-code">PagedBlockManager</span>
+            </div>
+            <h3>Paged KV Cache &amp; Host-RAM Offloading</h3>
+            <p>
+              Non-contiguous physical KV block allocator eliminating fragmentation, paired with
+              tiered VRAM-to-Host-RAM eviction under consumer GPU memory pressure.
+            </p>
+          </div>
+
+          <div class="roadmap-card">
+            <div class="roadmap-phase">
+              <span class="phase-badge">V4 · RESEARCH</span>
+              <span class="phase-code">SpeculativeEngine</span>
+            </div>
+            <h3>Speculative Decoding &amp; CUDA Graphs</h3>
+            <p>
+              Using <code>Qwen3-0.6B</code> as an adaptive draft model for parallel target verification,
+              plus captured CUDA Graphs to eliminate Python dispatch overhead during decode.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Open Source CTA Banner -->
+    <section class="section cta-section">
+      <div class="container">
+        <div class="cta-box">
+          <div class="cta-copy">
+            <span class="eyebrow">
+              <span class="eyebrow-dot"></span>
+              <span>OPEN SOURCE · MIT LICENSE · MADE BY RAYHAAN FAROOQ</span>
+            </span>
+            <h2>Ready to run free local LLMs in your next project?</h2>
+            <p>
+              Clone the repository, launch the daemon in under a minute, click <strong>Deploy</strong>,
+              and point your OpenAI client at <code>http://localhost:8000/v1</code>.
+            </p>
+          </div>
+
+          <div class="cta-buttons">
+            <a
+              href="https://github.com/rayhaanfarooq/local-inference"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="btn btn-primary"
+            >
+              Star &amp; Clone on GitHub
+            </a>
+            <a
+              href="https://github.com/rayhaanfarooq/local-inference/tree/main/engine"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="btn btn-secondary"
+            >
+              Browse <code>engine/</code> Source
+            </a>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div class="footer-left">
+        <strong>LocalInference</strong>
+        <span>·</span>
+        <span>Open-source local LLM inference engine built by <a href="https://github.com/rayhaanfarooq" target="_blank" rel="noopener noreferrer">Rayhaan Farooq</a>.</span>
+      </div>
+      <div class="footer-links">
+        <a href="https://github.com/rayhaanfarooq/local-inference" target="_blank" rel="noopener noreferrer">GitHub Repo</a>
+        <a href="https://github.com/rayhaanfarooq/local-inference/tree/main/engine" target="_blank" rel="noopener noreferrer">Engine Code</a>
+        <a href="https://github.com/rayhaanfarooq" target="_blank" rel="noopener noreferrer">@rayhaanfarooq</a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="./app.js" defer></script>
+</body>
+</html>
