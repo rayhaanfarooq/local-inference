@@ -37,7 +37,7 @@ const INITIAL: ConsoleState = {
   rendered: "",
   sseFrames: [],
   banner: {
-    text: "The engine is unloaded and is not holding unified memory. Hit Deploy to load Qwen/Qwen3-0.6B on Apple M.",
+    text: "Unloaded. Deploy to load Qwen3-0.6B on this Mac.",
     kind: "info",
   },
   activeStages: [],
@@ -90,7 +90,7 @@ export function useEngineConsole() {
   const simDeploy = useCallback(async () => {
     const id = ++runId.current;
     patch({ engine: "LOADING", activeStages: ["gpu"], stepLabel: "loading weights…" });
-    banner("POST /deploy → AutoModelForCausalLM.from_pretrained('Qwen/Qwen3-0.6B', dtype=bfloat16)", "warn");
+    banner("Loading Qwen3-0.6B…", "warn");
 
     for (const mb of [260, 610, 940, WEIGHTS_MIB]) {
       await sleep(180);
@@ -99,7 +99,7 @@ export function useEngineConsole() {
     }
 
     patch({ activeStages: ["step", "gpu"], stepLabel: "1-token warmup…" });
-    banner("Running a 1-token warmup pass and sync_device() so the Apple M kernels are ready…", "warn");
+    banner("Warming up the chip…", "warn");
     await sleep(320);
     if (id !== runId.current) return;
 
@@ -109,13 +109,13 @@ export function useEngineConsole() {
       stepLabel: "ready · queue_depth=0",
       timing: "load 894 ms · warmup 14.2 ms",
     });
-    banner("Qwen/Qwen3-0.6B is ready (1,184 MiB in bfloat16). Pick a prompt and hit Stream.", "ok");
+    banner("Ready. Pick a prompt and stream.", "ok");
   }, [banner, patch]);
 
   const simUnload = useCallback(async () => {
     const id = ++runId.current;
     patch({ streaming: false, activeStages: ["gpu"], stepLabel: "gc.collect() + empty_cache()" });
-    banner("POST /unload → dropping model and KV references, running GC and clearing the chip cache…", "warn");
+    banner("Unloading…", "warn");
     await sleep(260);
     if (id !== runId.current) return;
     patch({
@@ -127,7 +127,7 @@ export function useEngineConsole() {
       timing: "load — · warmup —",
       vram: { alloc: 0, reserved: 0, peak: 0, total: SIM_MEMORY_MIB },
     });
-    banner("Model unloaded and unified memory is free again. 0 MiB is pinned.", "ok");
+    banner("Unloaded. Memory is free.", "ok");
   }, [banner, patch]);
 
   const simStream = useCallback(
@@ -139,7 +139,7 @@ export function useEngineConsole() {
       const created = Math.floor(Date.now() / 1000);
 
       patch({ streaming: true, rendered: "", sseFrames: [], activeStages: ["http", "queue"], stepLabel: "enqueue" });
-      banner(`POST /v1/chat/completions (${reqId}) → queued on asyncio.Queue`);
+      banner("Streaming…");
       await sleep(110);
       if (id !== runId.current) return;
 
@@ -176,7 +176,7 @@ export function useEngineConsole() {
         completed: s.completed + 1,
         totalTokens: s.totalTokens + tokens.length,
       }));
-      banner(`Done: streamed ${tokens.length} tokens with TTFT ${ttft} ms. finish_reason="stop"`, "ok");
+      banner(`Done. ${tokens.length} tokens, first token in ${ttft} ms.`, "ok");
     },
     [banner, patch],
   );
@@ -206,10 +206,10 @@ export function useEngineConsole() {
         completed: m.requests.completed_requests,
         totalTokens: m.requests.total_generated_tokens,
       });
-      banner(`Connected to your LocalInference daemon at ${LOCAL_API} (${st.state}).`, "ok");
+      banner(`Connected to localhost:8000 (${st.state}).`, "ok");
       return true;
     } catch {
-      banner("Couldn't find a daemon on localhost:8000. Run `uvicorn server:app --port 8000` in engine/, or switch back to Simulated.", "err");
+      banner("No server on localhost:8000. Start the engine, or switch back to Simulated.", "err");
       return false;
     }
   }, [banner, patch]);
@@ -218,7 +218,7 @@ export function useEngineConsole() {
     const { engine } = stateRef.current;
     if (engine === "UNLOADED") {
       patch({ engine: "LOADING", activeStages: ["gpu"] });
-      banner("POST localhost:8000/deploy → loading weights on your Apple M chip…", "warn");
+      banner("Loading the model on this Mac…", "warn");
       try {
         const res = await fetch(`${LOCAL_API}/deploy`, {
           method: "POST",
@@ -234,7 +234,7 @@ export function useEngineConsole() {
       }
     } else if (engine === "READY") {
       liveAbort.current?.abort();
-      banner("POST localhost:8000/unload…", "warn");
+      banner("Unloading…", "warn");
       try {
         await fetch(`${LOCAL_API}/unload`, { method: "POST" });
         patch({ rendered: "", sseFrames: [] });

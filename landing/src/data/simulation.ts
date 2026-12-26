@@ -7,48 +7,45 @@ const words = (text: string): string[] => text.match(/\S+\s*/g) ?? [text];
 
 export const SIM_RESPONSES: SimResponse[] = [
   {
-    match: "kv cach",
+    match: "binary search",
     tokens: words(
-      "• It skips redundant work: the Key and Value tensors for earlier tokens stay in unified memory (past_key_values) instead of being recomputed for the whole prefix at every step.\n" +
-        "• Each step gets cheaper: a decode step only projects one new query, so attention reads the cached prefix in O(T) rather than redoing O(T²) work.\n" +
-        "• TPOT stays low: inside LocalInference's explicit Engine.step() loop, reusing the KV cache keeps per-token latency at a few milliseconds on Apple M chips.",
+      "def binary_search(items, target):\n" +
+        "    lo, hi = 0, len(items) - 1\n" +
+        "    while lo <= hi:\n" +
+        "        mid = (lo + hi) // 2\n" +
+        "        if items[mid] == target:\n" +
+        "            return mid\n" +
+        "        if items[mid] < target:\n" +
+        "            lo = mid + 1\n" +
+        "        else:\n" +
+        "            hi = mid - 1\n" +
+        "    return -1",
     ),
   },
   {
-    match: "openai sdk",
+    match: "localhost",
     tokens: words(
-      "from openai import OpenAI\n\n" +
-        'client = OpenAI(base_url="http://localhost:8000/v1", api_key="local")\n' +
-        "for chunk in client.chat.completions.create(\n" +
-        '    model="Qwen/Qwen3-0.6B",\n' +
-        '    messages=[{"role": "user", "content": "Hello!"}],\n' +
-        "    stream=True,\n" +
-        "):\n" +
-        '    print(chunk.choices[0].delta.content or "", end="")',
+      "Point the OpenAI client at this machine:\n\n" +
+        'client = OpenAI(base_url="http://localhost:8000/v1", api_key="local")\n\n' +
+        "Then call chat.completions.create as usual. The model is already running here.",
     ),
   },
   {
-    match: "unload",
+    match: "private",
     tokens: words(
-      "When POST /unload is called:\n" +
-        "1. The engine stops admitting requests (state → UNLOADED). Any in-flight or queued SSE streams get a clean cancellation.\n" +
-        "2. Teardown is queued on the same single-thread Apple M worker, so any forward pass that's already running finishes before the weights and KV tensors are deleted.\n" +
-        "3. gc.collect() and torch.mps.empty_cache() flush the allocator pools, and unified memory drops back to 0 MiB.",
+      "Yes. The prompt stays on this Mac. LocalInference loads the weights into unified memory, generates the reply locally, and never sends the text to a remote API.",
     ),
   },
 ];
 
 export function fallbackTokens(prompt: string): string[] {
   return words(
-    `Here's a direct answer (enable_thinking=False) from Qwen/Qwen3-0.6B to "${prompt.slice(0, 60)}":\n` +
-      "• Your request went FastAPI → asyncio.Queue → PyTorchEngine.step().\n" +
-      "• The prompt was prefilled once, then decoded token by token in bfloat16, reusing the KV cache.\n" +
-      "• No external API calls were made. Everything ran locally.",
+    `A local reply from Qwen3-0.6B to “${prompt.slice(0, 72)}”. Nothing left this machine.`,
   );
 }
 
 export const PRESETS = [
-  { label: "Explain KV caching", prompt: "Explain why KV caching speeds up transformer decoding in 3 short bullets." },
-  { label: "OpenAI SDK snippet", prompt: "Show a Python snippet pointing the OpenAI SDK at localhost:8000/v1." },
-  { label: "How /unload frees memory", prompt: "What happens inside LocalInference when POST /unload is called?" },
+  { label: "Binary search", prompt: "Write a binary search in Python." },
+  { label: "Use localhost", prompt: "How do I point the OpenAI SDK at localhost?" },
+  { label: "Is this private?", prompt: "Does this prompt stay private on my Mac?" },
 ];

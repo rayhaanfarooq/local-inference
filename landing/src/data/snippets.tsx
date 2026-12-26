@@ -3,7 +3,6 @@ import type { ReactNode } from "react";
 export const SNIPPETS = {
   python: `from openai import OpenAI
 
-# Point the official SDK at your own machine
 client = OpenAI(base_url="http://localhost:8000/v1", api_key="local")
 
 stream = client.chat.completions.create(
@@ -17,12 +16,11 @@ for chunk in stream:
 
   typescript: `import OpenAI from "openai";
 
-// Same SDK, new base URL
 const client = new OpenAI({ baseURL: "http://localhost:8000/v1", apiKey: "local" });
 
 const stream = await client.chat.completions.create({
   model: "Qwen/Qwen3-0.6B",
-  messages: [{ role: "user", content: "Summarize KV caching." }],
+  messages: [{ role: "user", content: "Write a binary search in Python." }],
   stream: true,
 });
 
@@ -30,24 +28,13 @@ for await (const chunk of stream) {
   process.stdout.write(chunk.choices[0]?.delta?.content ?? "");
 }`,
 
-  curl: `# Raw Server-Sent Events, straight from the engine
-curl -N http://localhost:8000/v1/chat/completions \\
+  curl: `curl -N http://localhost:8000/v1/chat/completions \\
   -H "Content-Type: application/json" \\
   -d '{
     "model": "Qwen/Qwen3-0.6B",
-    "messages": [{"role": "user", "content": "3 local LLM project ideas"}],
-    "max_tokens": 256,
+    "messages": [{"role": "user", "content": "Write a binary search in Python."}],
     "stream": true
   }'`,
-
-  lifecycle: `# 1. Load Qwen3-0.6B in bfloat16 + 1-token warmup
-curl -X POST http://localhost:8000/deploy
-
-# 2. Live TTFT, TPOT, throughput and unified memory
-curl -s http://localhost:8000/metrics | jq '{ttft_ms, tpot_ms, vram}'
-
-# 3. Done for the day? Free the unified memory straight away
-curl -X POST http://localhost:8000/unload`,
 } as const;
 
 export type SnippetKey = keyof typeof SNIPPETS;

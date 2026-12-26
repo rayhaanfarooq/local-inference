@@ -1,23 +1,20 @@
 # LocalInference — Landing Page
 
-Readable React + TypeScript + Vite showcase for **LocalInference**, an open-source local LLM inference engine built by **Rayhaan Farooq**. The current hardware emphasis is Apple M-series chips. NVIDIA and other GPU support is rolling out.
+Landing page for **LocalInference**, a local LLM engine by **Rayhaan Farooq**. The page is a short product site: the interactive engine console sits in the hero, then a short note on why it was built, then a drop-in OpenAI API example.
 
-## Interactive Features
+## Interactive demo
 
-- **Illustrated Hero & Live Typed Shell:** Apple M unified memory, one-click deploy, zero API bills, and local privacy.
-- **Interactive Engine Console (`Simulated` + `Live localhost:8000`):** Click **Deploy model**, watch `UNLOADED → LOADING → READY`, stream responses token-by-token, and follow TTFT, TPOT, throughput, unified memory, and the 4-stage request path.
-- **Unified Memory Planner:** Real memory math using `Qwen/Qwen3-0.6B`'s attention geometry (`28 layers × 8 KV heads × 128 head_dim × 2 B = 112 KiB/token`) across Apple M unified-memory sizes, context windows, and concurrent sequences.
-- **Drop-In OpenAI Code Tabs & Architecture Explorer:** Syntax-highlighted Python, TypeScript, cURL SSE, and Lifecycle REST snippets plus an interactive 5-node request-path inspector.
+The hero console can run **Simulated** (replays deploy, stream, and unload) or **Live** against a daemon on `localhost:8000`.
 
-## Development & Build
+## Development
 
 ```bash
 cd landing
 npm install
 npm run dev      # http://localhost:3000
-npm run build    # Type-checks and outputs production bundle to landing/dist
+npm run build
 ```
 
-## Deployment (Vercel / Netlify / Cloudflare Pages)
+## Deployment
 
-Import `rayhaanfarooq/local-inference`, set **Root Directory** to `landing` (Vite is auto-detected: build command `npm run build`, output directory `dist`).
+Import the repo, set **Root Directory** to `landing`. Build command `npm run build`, output directory `dist`.
